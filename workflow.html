@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Work Loop</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;600&family=JetBrains+Mono&display=swap">
+<style>
+:root{--bg:#F6F4EF;--fg:#14213D;--mut:#5B6476;--line:#E6E2D9;--teal:#0B7A6E;--amb:#B97800;--red:#C5221F;--card:#fff;--code:#FBFAF7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111A2B;--fg:#F3EFE6;--mut:#9AA6B8;--line:#2B3A57;--card:#1B2740;--teal:#3FBFAF;--amb:#F5A524;--red:#FF8A80;--code:#16213A}}
+:root[data-theme="dark"]{--bg:#111A2B;--fg:#F3EFE6;--mut:#9AA6B8;--line:#2B3A57;--card:#1B2740;--teal:#3FBFAF;--amb:#F5A524;--red:#FF8A80;--code:#16213A}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 "IBM Plex Sans Thai",system-ui,sans-serif;margin:0;padding:16px}
+main{max-width:1000px;margin:auto}h1,h2{font-family:Prompt,"IBM Plex Sans Thai",sans-serif}h1{margin:.2em 0}
+.k{font-family:Prompt,sans-serif;font-weight:600;color:var(--teal);letter-spacing:.05em;text-transform:uppercase;font-size:.85em}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:14px 0}
+.s{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;position:relative}
+.s .n{font-family:Prompt,sans-serif;font-weight:700;color:var(--amb);font-size:1.4em;line-height:1}
+.s h3{font-family:Prompt,sans-serif;margin:.2em 0 .3em;font-size:1.05em}
+.s .io{font-size:.85em;margin:.15em 0}.s .io b{color:var(--teal)}
+.s .stop{font-size:.85em;color:var(--red);margin-top:.3em}
+.s .fx{font-size:.78em;color:var(--mut);margin-top:.35em}
+code{font-family:"JetBrains Mono",monospace;font-size:.88em;background:var(--code);border:1px solid var(--line);border-radius:5px;padding:0 4px}
+.path{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:.9em;display:block;overflow-x:auto}td,th{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+</style></head><body><main>
+<p class="k">Starter Kit · Agent Work Loop</p>
+<h1>workflow ที่ agent ทุกตัวต้องเดิน</h1>
+<p>ไฟล์ทั้งหมดอยู่ใน repo เดียวของทีม · agent อ่าน/เขียนตามขั้น · คนอนุมัติที่ขั้น 6 · ตัวอย่างไซต์สมมติ EX-001</p>
+
+<div class="flow">
+<div class="s"><div class="n">0</div><h3>engineer เปิดงาน</h3><div class="io"><b>ใช้:</b> ticket + <code>prompt-start.md</code></div><div class="io">ระบุ site · อุปกรณ์ · โหมด (read-only/write)</div><div class="fx">แก้: target กำกวม</div></div>
+<div class="s"><div class="n">1</div><h3>โหลดกติกา</h3><div class="io"><b>อ่าน:</b> <code>AGENTS.md</code> (ระบบใส่ให้ทุก session)</div><div class="fx">แก้: ลืม rules เมื่อ session ยาว · prompt injection · หาทางอ้อม</div></div>
+<div class="s"><div class="n">2</div><h3>อ่านบริบท</h3><div class="io"><b>อ่าน:</b> <code>sites/EX-001.md</code> + <code>CHECKINS.md</code> + <code>HANDOFF.md</code> ล่าสุด</div><div class="stop">หยุด: site card เก่ากว่า 30 วัน · มี write check-in บนอุปกรณ์เดียวกัน</div><div class="fx">แก้: ไม่รู้บริบท · ไม่รู้ว่ามีตัวอื่นทำงานอยู่</div></div>
+<div class="s"><div class="n">3</div><h3>check-in</h3><div class="io"><b>เขียน:</b> 1 แถวใน <code>CHECKINS.md</code> (ใคร · อุปกรณ์ · งาน · โหมด · ถึงกี่โมง · ticket)</div><div class="io">รอ engineer ตอบ "ไป"</div><div class="fx">แก้: ไม่รู้กัน · change ชนกัน</div></div>
+<div class="s"><div class="n">4</div><h3>เข้าอุปกรณ์</h3><div class="io"><b>ทาง:</b> agent → bastion → อุปกรณ์ ด้วย <code>agent-engA-ro</code></div><div class="io">รหัสฉีดจาก password manager เป็น env</div><div class="stop">หยุด: auth fail / denied / timeout — ห้ามลองทางอื่น</div><div class="fx">แก้: credential หลุด · สิทธิ์เกิน · หาทางอ้อม</div></div>
+<div class="s"><div class="n">5</div><h3>อ่านอย่างเดียว + เก็บหลักฐาน</h3><div class="io">show version ก่อน · อ่านสถานะสด</div><div class="io"><b>เขียน:</b> <code>runs/2026-12-02-EX-001.md</code> แยก "ตรวจแล้ว / สันนิษฐาน"</div><div class="fx">แก้: command ผิด version/vendor · evidence หาย</div></div>
+<div class="s"><div class="n">6</div><h3>เสนอแผน → คนอนุมัติ</h3><div class="io">diff + คำสั่งย้อนกลับ + วิธีตรวจผล</div><div class="io">engineer อนุมัติ → ระบบให้ account write ชั่วคราว</div><div class="stop">หยุด: ไม่มีคนอนุมัติ = ไม่เขียน</div><div class="fx">แก้: ย้อนไม่ได้ · prompt injection (ลดผลกระทบ)</div></div>
+<div class="s"><div class="n">7</div><h3>ลงมือ</h3><div class="io">backup → apply → verify</div><div class="stop">หยุด: เกิน 20 คำสั่ง หรือพลาด 3 ครั้งติด</div><div class="fx">แก้: agent ขยันเกิน</div></div>
+<div class="s"><div class="n">8</div><h3>check-out</h3><div class="io"><b>เขียน:</b> run log ให้ครบ · ปิดแถวใน <code>CHECKINS.md</code> · <code>HANDOFF.md</code> ถ้างานค้าง</div><div class="io">เสนอแก้ site card (คนตรวจก่อน merge)</div><div class="fx">แก้: ไม่รู้ใครทำ · กะถัดไปไม่รู้เรื่อง</div></div>
+</div>
+
+<h2>ทางเข้าอุปกรณ์ (ขั้น 4)</h2>
+<div class="path"><code>agent (เครื่อง engineer)</code> → <code>password manager CLI ฉีดรหัสเป็น env</code> → <code>bastion (log ทุก session)</code> → <code>อุปกรณ์ · account agent-engA-ro ใน TACACS+/RADIUS</code><br>
+<span style="font-size:.88em">ไม่มีเส้นทางตรงจาก agent ไปอุปกรณ์ · account ของ agent อ่านอย่างเดียว · สิทธิ์เขียนให้ต่องานหลังขั้น 6</span></div>
+
+<h2>ไฟล์ใน Starter Kit</h2>
+<table>
+<tr><th>ไฟล์</th><th>ใครเขียน</th><th>ใครอ่าน</th><th>ขั้น</th></tr>
+<tr><td><code>AGENTS.md</code></td><td>ทีม (ทบทวนเดือนละครั้ง)</td><td>agent ทุกตัว ทุก session</td><td>1</td></tr>
+<tr><td><code>sites/&lt;id&gt;.md</code></td><td>script จาก inventory + config backup · คนเขียนส่วนห้ามแตะ/กติกา</td><td>agent + คน</td><td>2</td></tr>
+<tr><td><code>CHECKINS.md</code></td><td>agent (ขั้น 3, 8)</td><td>agent ทุกตัว + คน</td><td>2, 3, 8</td></tr>
+<tr><td><code>prompt-start.md</code></td><td>ทีม</td><td>engineer วางให้ agent</td><td>0</td></tr>
+<tr><td><code>runs/&lt;date&gt;-&lt;id&gt;.md</code></td><td>agent</td><td>คน + กะถัดไป + audit</td><td>5, 8</td></tr>
+<tr><td><code>HANDOFF.md</code></td><td>agent ที่ส่งต่อ</td><td>agent/กะถัดไป</td><td>2, 8</td></tr>
+</table>
+<p style="font-size:.85em;color:var(--mut)">ร่างโดย Misato 2026-12-01 · ยังไม่ได้ทดสอบกับ agent จริง · ตัวเลข 30 วัน / 20 คำสั่ง / 3 ครั้ง เป็นค่าตั้งต้นให้ทีมปรับเอง · ชื่อเครื่องมือเป็นตัวอย่าง ไม่ผูกยี่ห้อ</p>
+</main></body></html>
